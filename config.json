@@ -4,4 +4,13 @@
   "newsURL": "https://www.mta.info/press-release",
   "dbVersion": 1,
   "dbURL": "https://github.com/transitwaycom/nycbus-config/raw/main/Search_downloaded.db"
+  "maps": [
+    { "title": "Manhattan",             "url": "https://github.com/transitwaycom/nycbus-config/raw/main/Manhattan%20Bus%20Map.pdf" },
+    { "title": "Brooklyn",              "url": "https://github.com/transitwaycom/nycbus-config/raw/main/Brooklyn%20Bus%20Map.pdf" },
+    { "title": "Bronx",                 "url": "https://github.com/transitwaycom/nycbus-config/raw/main/Bronx%20Bus%20Map.pdf" },
+    { "title": "Queens",                "url": "https://github.com/transitwaycom/nycbus-config/raw/main/Queens%20Bus%20Map.pdf" },
+    { "title": "Queens Express",        "url": "https://github.com/transitwaycom/nycbus-config/raw/main/Queens%20Express%20Bus%20Map.pdf" },
+    { "title": "Staten Island",         "url": "https://github.com/transitwaycom/nycbus-config/raw/main/Staten%20Island%20Bus%20Map.pdf" },
+    { "title": "Staten Island Express", "url": "https://github.com/transitwaycom/nycbus-config/raw/main/Staten%20Island%20Express%20Bus%20Map.pdf" }
+  ]
 }
