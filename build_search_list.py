@@ -31,9 +31,13 @@ def call(path, params, key, tries, pause):
                 if r.headers.get("Content-Encoding") == "gzip":
                     body = gzip.decompress(body)
             data = json.loads(body)
+            if data is None:             # how the MTA answers a wrong key
+                raise Stop("the MTA did not accept the key. Check the MTA_API_KEY secret")
             if data.get("code") == 200 and data.get("data"):
                 return data
             why = "answer code %s" % data.get("code")
+        except Stop:
+            raise
         except urllib.error.HTTPError as e:
             why = "HTTP %d" % e.code
         except Exception as e:
@@ -72,6 +76,8 @@ def fetch(key, cache, tries, pause, workers):
             routes[r["id"]] = (clean(r.get("longName")) or short, short)
 
     def one(rid):
+        if not cache:
+            time.sleep(1)                        # riders use the same key: go gently
         d = cached(rid, "stops-for-route/%s.json" % urllib.parse.quote(rid), {"includePolylines": "false"})
         return d["data"]["references"]["stops"]
 
@@ -150,7 +156,7 @@ def main():
     p.add_argument("--cache", help="for testing only")
     p.add_argument("--tries", type=int, default=6)
     p.add_argument("--pause", type=float, default=10)
-    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--workers", type=int, default=1)
     a = p.parse_args()
     key = os.environ.get("MTA_API_KEY", "").strip()
     if not key:
@@ -197,4 +203,5 @@ if __name__ == "__main__":
         main()
     except Stop as e:
         print("STOPPED, nothing published: %s" % e)
+        print("::error::Nothing published: %s" % e)     # shown on the run's page
         sys.exit(1)
