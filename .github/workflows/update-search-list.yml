@@ -35,7 +35,7 @@ jobs:
         run: |
           args=()
           if [ "$BIG" = "true" ]; then args+=(--allow-big-change); fi
-          python3 tools/build_search_list.py --summary "$RUNNER_TEMP/summary.md" "${args[@]}"
+          python3 build_search_list.py --summary "$RUNNER_TEMP/summary.md" "${args[@]}"
 
       - name: Open a pull request if something changed
         env:
