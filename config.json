@@ -2,8 +2,8 @@
   "apiHost": "bustime-classic.mta.info",
   "alertsURL": "https://www.mta.info/alerts",
   "newsURL": "https://www.mta.info/press-release",
-  "dbVersion": 1,
-  "dbURL": "https://github.com/transitwaycom/nycbus-config/raw/main/Search_downloaded.db",
+  "dbVersion": 2,
+  "dbURL": "https://github.com/transitwaycom/nycbus-config/raw/main/search/Search_2.db",
   "maps": [
     { "title": "Manhattan",             "url": "https://github.com/transitwaycom/nycbus-config/raw/main/Manhattan%20Bus%20Map.pdf" },
     { "title": "Brooklyn",              "url": "https://github.com/transitwaycom/nycbus-config/raw/main/Brooklyn%20Bus%20Map.pdf" },
