@@ -1,5 +1,57 @@
+# Checks the MTA's routes and stops once a week. If something changed, it opens a pull
+# request; riders get the new list only after the pull request is merged.
+name: Update search list
 
-1. Click inside the box that shows the https://github.com/... link.
-2. Press Ctrl+A to select it, then Ctrl+V to replace it. Don't copy anything else before this.
-3. You should now see about 57 lines, starting with # Checks the MTA's routes and stops once a week.
-4. Click Commit change
+on:
+  schedule:
+    - cron: "17 9 * * 1"   # Mondays, 09:17 UTC
+  workflow_dispatch:
+    inputs:
+      allow_big_change:
+        description: "Allow more than 5% of routes or stops to disappear"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-search-list
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Build the list and check it
+        env:
+          MTA_API_KEY: ${{ secrets.MTA_API_KEY }}
+          BIG: ${{ inputs.allow_big_change }}
+        run: |
+          args=()
+          if [ "$BIG" = "true" ]; then args+=(--allow-big-change); fi
+          python3 tools/build_search_list.py --summary "$RUNNER_TEMP/summary.md" "${args[@]}"
+
+      - name: Open a pull request if something changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
+        run: |
+          if [ ! -f "$RUNNER_TEMP/summary.md" ]; then echo "Nothing changed."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c search-list-update
+          git add config.json search
+          git commit -m "Update search list"
+          git push --force origin search-list-update
+          if [ "$(gh pr list --head search-list-update --state open --json number --jq length)" = "0" ]; then
+            gh pr create --base main --head search-list-update --title "New search list" --body-file "$RUNNER_TEMP/summary.md"
+          else
+            gh pr edit search-list-update --body-file "$RUNNER_TEMP/summary.md"
+          fi
+          if [ "$AUTO_PUBLISH" = "true" ]; then gh pr merge search-list-update --squash; fi
